@@ -1,10 +1,10 @@
-import { GraphQLError } from "graphql";
-import jwt from "jsonwebtoken";
-import { PubSub } from "graphql-subscriptions";
+const { GraphQLError } = require("graphql");
+const jwt = require("jsonwebtoken");
+const { PubSub } = require("graphql-subscriptions");
 const pubsub = new PubSub();
 
-import Person from "./models/person.js";
-import User from "./models/user.js";
+const Person = require("./models/person.js");
+const User = require("./models/user.js");
 
 const resolvers = {
   Query: {
@@ -26,6 +26,14 @@ const resolvers = {
         street: root.street,
         city: root.city,
       };
+    },
+    friendOf: async (root) => {
+      const friends = await User.find({
+        friends: {
+          $in: [root._id],
+        },
+      });
+      return friends;
     },
   },
   Mutation: {
@@ -134,4 +142,4 @@ const resolvers = {
   },
 };
 console.log("pubsub test:", typeof pubsub.asyncIterator);
-export default resolvers;
+module.exports = resolvers;
